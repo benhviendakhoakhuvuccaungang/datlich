@@ -140,7 +140,7 @@
                 <ul>
                     <li>Có mặt trước giờ hẹn 15-30 phút để làm thủ tục.</li>
                     <li>Mang theo CCCD và thẻ bảo hiểm y tế (nếu có).</li>
-                    <li>Hệ thống hiển thị lần đặt lịch gần nhất.</li>
+                    <li>Nếu đặt sai, bạn có thể đặt lại. Trong cùng ngày khám, chỉ lần đặt cuối cùng có hiệu lực.</li>
                 </ul>
             </section>
         </div>
@@ -210,7 +210,7 @@
         });
 
         function showTicket(b, cccd) {
-            const cancelled = b.sameDayCount >= 3;
+            const replaced = b.replaced;
             const ticket = el('article', 'ticket');
             ticket.id = 'ticket';
 
@@ -224,19 +224,19 @@
             head.append(org, qr);
             ticket.append(head, el('h2', '', 'PHIẾU ĐẶT LỊCH KHÁM'));
 
-            if (cancelled) {
-                ticket.append(el('div', 'notice bad', 'Lịch đã bị hủy do đặt từ 3 lần trong cùng ngày khám. Vui lòng đặt lại vào ngày khác.'));
+            if (replaced) {
+                ticket.append(el('div', 'notice bad', 'Phiếu này không còn hiệu lực. Số CCCD này đã được đặt lại cho cùng ngày khám với số điện thoại khác.' + CALL));
             } else {
                 const stt = el('div', 'stt', 'Số thứ tự');
                 stt.append(el('b', b.order ? '' : 'wait', b.order || 'Đang cấp số, vui lòng tra cứu lại sau'));
                 ticket.append(stt);
-                if (b.sameDayCount === 2) ticket.append(el('div', 'notice', 'Bạn đã đặt 2 lần cho ngày này. Nếu đặt thêm lần nữa, lịch sẽ bị hủy.'));
+                if (b.sameDayCount > 1) ticket.append(el('div', 'notice', `Bạn đã đặt ${b.sameDayCount} lần cho ngày này. Phiếu này là lần đặt cuối cùng, các số trước không còn hiệu lực.`));
             }
 
             const list = el('dl');
             [['Họ và tên', b.name], ['Ngày sinh', viDate(b.birthDate)], ['Giới tính', b.gender], ['Số CCCD', cccd],
              ['Địa chỉ', b.address], ['Ngày khám', viDate(b.date)], ['Giờ khám dự kiến', viTime(b.time)],
-             ['Trạng thái', cancelled ? 'Đã hủy' : 'Đã đặt lịch']].forEach(([label, value]) => {
+             ['Trạng thái', replaced ? 'Không còn hiệu lực' : 'Đã đặt lịch']].forEach(([label, value]) => {
                 if (!value) return;
                 const row = el('div');
                 row.append(el('dt', '', label), el('dd', '', value));
@@ -244,8 +244,8 @@
             });
             ticket.append(list);
             $('result').replaceChildren(ticket);
-            $('actions').hidden = cancelled;
-            if (!cancelled) drawQr(b, cccd);
+            $('actions').hidden = replaced;
+            if (!replaced) drawQr(b, cccd);
             ticket.scrollIntoView({ block: 'start' });
         }
 
