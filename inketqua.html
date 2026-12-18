@@ -1,661 +1,297 @@
 <!DOCTYPE html>
 <html lang="vi">
-
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Thông tin đặt lịch</title>
-    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
-    <!-- html2canvas is needed for image generation on mobile -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    <!-- QR Code generation library -->
-    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator/qrcode.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tra cứu phiếu đặt lịch - Bệnh viện Đa khoa khu vực Cầu Ngang</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" defer></script>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        /* Đổi màu cho khớp trang chính của bệnh viện tại đây */
+        :root {
+            --primary: #0b5c9e;
+            --primary-dark: #084778;
+            --tint: #eef5fb;
+            --text: #1f2a35;
+            --muted: #55636f;
+            --line: #cfd8e0;
+            --error: #b42318;
         }
-
-        body {
-            font-family: 'Arial', sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            padding: 10px; /* Adjusted for mobile */
-            color: #333;
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: Arial, Helvetica, sans-serif; font-size: 16px; line-height: 1.5; color: var(--text); background: #f3f6f8; min-height: 100vh; display: flex; flex-direction: column; }
+        a { color: var(--primary); }
+        .site-header { background: #fff; border-top: 4px solid var(--primary); }
+        .wrap { width: 100%; max-width: 760px; margin: 0 auto; padding: 0 20px; }
+        .site-header .wrap { padding-top: 16px; padding-bottom: 16px; }
+        .site-header .org { font-size: 14px; color: var(--muted); }
+        .site-header .name { font-size: 21px; font-weight: 700; line-height: 1.3; color: var(--primary); }
+        nav { background: var(--primary); }
+        nav .wrap { display: flex; }
+        nav a { color: #fff; text-decoration: none; padding: 12px 18px; font-weight: 600; }
+        nav a:hover { background: var(--primary-dark); }
+        nav a[aria-current] { background: var(--primary-dark); box-shadow: inset 0 -3px #fff; }
+        main { flex: 1; padding: 28px 0 40px; }
+        h1 { font-size: 26px; line-height: 1.3; margin-bottom: 6px; }
+        .lead { color: var(--muted); margin-bottom: 20px; }
+        .panel { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 24px; }
+        label, legend { display: block; font-weight: 600; margin-bottom: 6px; }
+        .req { color: var(--error); }
+        .opt { font-weight: 400; color: var(--muted); }
+        input, select, textarea { width: 100%; min-height: 46px; padding: 10px 12px; font: inherit; color: inherit; background: #fff; border: 1px solid #8796a3; border-radius: 4px; }
+        textarea { resize: vertical; }
+        :focus-visible { outline: 3px solid #7db7e8; outline-offset: 1px; }
+        [aria-invalid="true"] { border-color: var(--error); }
+        .err { color: var(--error); font-size: 14px; margin-top: 4px; }
+        .err:empty { display: none; }
+        .btn { display: inline-block; min-height: 48px; padding: 11px 24px; font: inherit; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; border: 1px solid var(--primary); border-radius: 4px; background: var(--primary); color: #fff; }
+        .btn:hover { background: var(--primary-dark); }
+        .btn:disabled { opacity: .6; cursor: default; }
+        .btn.plain { background: #fff; color: var(--primary); }
+        .btn.plain:hover { background: var(--tint); }
+        .notice { background: var(--tint); border: 1px solid #bcd6ec; border-radius: 4px; padding: 12px 16px; margin-bottom: 20px; }
+        .notice.bad { background: #fdf0ee; border-color: #efc1bb; color: #8a1c13; }
+        [hidden] { display: none !important; }
+        .site-footer { background: #fff; border-top: 1px solid var(--line); padding: 20px 0; font-size: 14px; color: var(--muted); }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        @media (max-width: 600px) {
+            .grid { grid-template-columns: 1fr; }
+            .wrap { padding-left: 16px; padding-right: 16px; }
+            .panel { padding: 18px 16px; }
+            nav .wrap { padding: 0; }
+            nav a { flex: 1; text-align: center; padding: 12px 8px; }
+            .site-header .name { font-size: 18px; }
+            h1 { font-size: 23px; }
+            .btn { width: 100%; }
         }
-
-        .container {
-            max-width: 900px;
-            margin: 0 auto;
-            background: white;
-            border-radius: 20px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-            overflow: hidden;
-            animation: slideUp 0.6s ease-out;
-        }
-
-        @keyframes slideUp {
-            from {
-                opacity: 0;
-                transform: translateY(30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .header {
-            background: linear-gradient(135deg, #4CAF50, #45a049);
-            color: white;
-            padding: 20px;
-            text-align: center;
-        }
-
-        .header h1 {
-            font-size: 1.8em;
-            margin-bottom: 10px;
-        }
-
-        .header p {
-            font-size: 1em;
-            opacity: 0.9;
-        }
-
-        .search-section {
-            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
-            padding: 20px;
-            border-bottom: 3px solid #4CAF50;
-        }
-
-        .search-container {
-            max-width: 600px;
-            margin: 0 auto;
-            text-align: center;
-        }
-
-        .search-container h3 {
-            color: #333;
-            margin-bottom: 20px;
-            font-size: 1.2em;
-        }
-
-        .search-box {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 15px;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-            border-radius: 30px;
-            overflow: hidden;
-            background: white;
-        }
-
-        .search-box input {
-            flex: 1;
-            padding: 15px 20px;
-            border: none;
-            font-size: 1em;
-            outline: none;
-            background: transparent;
-        }
-
-        .search-box input::placeholder {
-            color: #999;
-        }
-
-        .search-btn {
-            background: linear-gradient(45deg, #4CAF50, #45a049);
-            color: white;
-            border: none;
-            padding: 15px 30px;
-            cursor: pointer;
-            font-weight: bold;
-            transition: all 0.3s ease;
-        }
-
-        .search-btn:hover {
-            transform: scale(1.05);
-        }
-        
-        .content {
-            padding: 20px;
-        }
-        
-        #loading-indicator {
-            font-size: 1.2em;
-            color: #555;
-            padding: 20px;
-            text-align: center;
-        }
-
-        /* New Ticket Layout Styles */
-        #search-results {
-            padding: 20px;
-            background: #f4f7f6;
-            border-radius: 15px;
-        }
-
-        .ticket-layout {
-            background: white;
-            border-radius: 12px;
-            padding: 25px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.07);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .ticket-header {
-            text-align: center;
-            margin-bottom: 20px;
-            border-bottom: 1px dashed #ccc;
-            padding-bottom: 20px;
-            padding-right: 90px; /* Make space for QR code */
-            position: relative;
-        }
-        .ticket-header h2 {
-            font-size: 1.3em;
-            font-weight: bold;
-            color: #333;
-        }
-        .ticket-header p {
-            font-size: 0.9em;
-            color: #666;
-            margin-top: 5px;
-            word-wrap: break-word; /* Allow address to wrap */
-        }
-
-        .ticket-title {
-            text-align: center;
-            margin-bottom: 25px;
-        }
-        .ticket-title h3 {
-            font-size: 1.5em;
-            color: #0056b3;
-            font-weight: bold;
-        }
-        .ticket-title span {
-            font-size: 0.9em;
-            color: #777;
-        }
-
-        .stt-section {
-            text-align: center;
-            margin: 20px 0 30px;
-        }
-        .stt-circle {
-            width: 160px; 
-            height: 160px; 
-            border-radius: 50%;
-            border: 8px solid #4CAF50; 
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            margin: auto;
-            background: #e8f5e9;
-        }
-        .stt-circle .stt-number {
-            font-size: 3.5em; /* Increased size */
-            font-weight: bold;
-            color: #388e3c;
-        }
-        .stt-circle .stt-label {
-            font-size: 1.5em; /* Decreased size */
-            font-weight: bold;
-            color: #388e3c;
-            margin-top: -12px;
-        }
-        .ticket-details .info-row {
-            display: flex;
-            justify-content: space-between;
-            padding: 10px 0;
-            font-size: 1em;
-            border-bottom: 1px solid #eee;
-        }
-        
-        .ticket-details .info-row-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-            padding: 10px 0;
-            font-size: 1em;
-            border-bottom: 1px solid #eee;
-        }
-
-        .ticket-details .info-col .label,
-        .ticket-details .info-row .label {
-            color: #555;
-        }
-        
-        .ticket-details .info-col .value,
-        .ticket-details .info-row .value {
-            font-weight: bold;
-            text-align: right;
-        }
-        .ticket-details .info-row .value.warning {
-            color: #ff9800;
-        }
-        .ticket-details .info-row .value.danger {
-            color: #d32f2f;
-        }
-        .ticket-details .info-row .value.success {
-            color: #4CAF50;
-        }
-
-        .qr-code-corner {
-            position: absolute;
-            top: 20px;
-            right: 20px;
-        }
-        .qr-code-corner img {
-            width: 80px !important;
-            height: 80px !important;
-        }
-        
-        .cancellation-notice {
-            text-align: center;
-            margin: 0 0 20px 0; /* Adjusted margin */
-            padding: 10px;
-            background: #ffebee;
-            color: #d32f2f;
-            font-weight: bold;
-            border-radius: 8px;
-        }
-
-        .actions {
-            display: flex;
-            gap: 15px;
-            justify-content: center;
-            margin-top: 20px;
-            flex-wrap: wrap;
-        }
-
-        .btn {
-            padding: 12px 25px;
-            border: none;
-            border-radius: 25px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            text-decoration: none;
-            display: inline-block;
-            text-align: center;
-            color: white;
-            flex-grow: 1;
-        }
-
-        .btn-primary {
-            background: linear-gradient(45deg, #008CBA, #007B9E);
-        }
-
-        .btn-secondary {
-            background: linear-gradient(45deg, #FF9800, #F57C00);
-        }
-
-        .btn-success {
-            background: linear-gradient(45deg, #4CAF50, #45a049);
-        }
-
-        .note {
-            background: #fff3cd;
-            border: 1px solid #ffeaa7;
-            border-radius: 10px;
-            padding: 20px;
-            margin-top: 30px;
-            position: relative;
-            text-align: left;
-        }
-
-        .note::before {
-            content: '💡';
-            position: absolute;
-            top: -10px;
-            left: 20px;
-            background: #fff3cd;
-            padding: 0 10px;
-            font-size: 1.2em;
-        }
-
-        .note h4 {
-            color: #856404;
-            margin-bottom: 10px;
-        }
-
-        .note p {
-            color: #856404;
-            line-height: 1.6;
-        }
-
-        footer {
-            text-align: center;
-            margin-top: 20px;
-            padding: 20px;
-            font-size: 0.9em;
-            color: white;
-            opacity: 0.8;
-        }
-        
-        /* Zalo Blocker Styles */
-        .zalo-blocker {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); color: white; display: none; justify-content: center; align-items: center; text-align: center; z-index: 9999; padding: 20px;
-        }
-        .zalo-blocker-content h2 { font-size: 1.8em; margin-bottom: 15px; }
-        .zalo-blocker-content p { font-size: 1.2em; line-height: 1.6; }
-        .zalo-action-btn { margin-top: 25px; padding: 12px 30px; border: 2px solid white; background: transparent; color: white; border-radius: 25px; font-weight: bold; cursor: pointer; font-size: 1.1em; transition: all 0.3s ease; text-decoration: none; }
-        .zalo-action-btn:hover { background: white; color: #4CAF50; }
-        
-        /* Print Styles */
+        #searchForm .btn { margin-top: 20px; }
+        #result { margin-top: 24px; }
+        .ticket { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 24px; }
+        .t-head { display: flex; justify-content: space-between; gap: 16px; padding-bottom: 16px; border-bottom: 2px solid var(--primary); }
+        .t-head strong { display: block; color: var(--primary); font-size: 18px; line-height: 1.3; }
+        .t-head p { font-size: 14px; color: var(--muted); margin-top: 4px; }
+        #qr img { display: block; width: 104px; height: 104px; }
+        .ticket h2 { text-align: center; font-size: 22px; margin: 20px 0 12px; }
+        .stt { text-align: center; margin-bottom: 16px; }
+        .stt b { display: block; font-size: 56px; line-height: 1.1; color: var(--primary); }
+        .stt b.wait { font-size: 24px; line-height: 1.6; }
+        .ticket dl > div { display: flex; justify-content: space-between; gap: 20px; padding: 10px 0; border-top: 1px solid #e3e9ee; }
+        .ticket dt { color: var(--muted); flex: none; }
+        .ticket dd { font-weight: 700; text-align: right; overflow-wrap: anywhere; }
+        .row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+        .notes { margin-top: 28px; }
+        .notes h2 { font-size: 18px; margin-bottom: 8px; }
+        .notes ul { padding-left: 20px; }
+        .notes li { margin-bottom: 4px; }
+        @media (max-width: 600px) { .ticket { padding: 18px 16px; } #qr img { width: 84px; height: 84px; } }
         @media print {
-            body > *:not(#printable-ticket-area) { display: none; }
-            #printable-ticket-area { display: block !important; }
-            .qr-code-corner img { max-width: 100%; height: auto; }
+            .site-header, nav, .site-footer, .no-print { display: none !important; }
+            body { background: #fff; }
+            main, #result { padding: 0; margin: 0; }
+            .ticket { border-color: #000; }
         }
-        
     </style>
 </head>
-
 <body>
-    <!-- Zalo Blocker Overlay -->
-    <div id="zalo-blocker" class="zalo-blocker">
-        <div class="zalo-blocker-content">
-            <h2>Vui lòng mở bằng trình duyệt khác</h2>
-            <p>Trang web này không hỗ trợ trình duyệt tích hợp của Zalo. Để sử dụng đầy đủ chức năng, vui lòng sao chép đường dẫn và mở bằng trình duyệt web như Chrome hoặc Safari.</p>
-            <button class="zalo-action-btn" onclick="copyLink()">Sao chép đường dẫn</button>
+    <header class="site-header">
+        <div class="wrap">
+            <p class="org">Sở Y tế tỉnh Vĩnh Long</p>
+            <p class="name">Bệnh viện Đa khoa khu vực Cầu Ngang</p>
         </div>
-    </div>
-
-    <div class="container">
-        <div class="header">
-            <h1>TRA CỨU THÔNG TIN ĐẶT LỊCH</h1>
-            <p>Vui lòng nhập Số CCCD để tìm lịch hẹn mới nhất của bạn.</p>
+    </header>
+    <nav aria-label="Chính">
+        <div class="wrap">
+            <a href="index.html">Đặt lịch khám</a>
+            <a href="inketqua.html" aria-current="page">Tra cứu phiếu</a>
         </div>
-
-        <div class="search-section">
-            <div class="search-container">
-                <h3>🔍 Tìm kiếm thông tin của bạn</h3>
-                <div class="search-box">
-                    <input type="text" id="searchInput" placeholder="Nhập Số CCCD..." />
-                    <button onclick="searchBooking()" class="search-btn">
-                        <span>Tìm kiếm</span>
-                    </button>
+    </nav>
+    <main>
+        <div class="wrap">
+            <div class="no-print">
+                <div id="zaloNotice" class="notice" hidden>
+                    Trình duyệt của Zalo có thể không lưu được phiếu. Vui lòng mở trang này bằng Chrome hoặc Safari.
+                    <div class="row"><button type="button" class="btn plain" id="copyBtn">Sao chép đường dẫn</button></div>
                 </div>
+                <h1>Tra cứu phiếu đặt lịch</h1>
+                <p class="lead">Nhập đúng số CCCD và số điện thoại đã dùng khi đặt lịch.</p>
+                <form id="searchForm" class="panel" novalidate>
+                    <div class="grid">
+                        <div>
+                            <label for="cccd">Số CCCD</label>
+                            <input type="text" id="cccd" inputmode="numeric" maxlength="12" autocomplete="off">
+                        </div>
+                        <div>
+                            <label for="phone">Số điện thoại</label>
+                            <input type="tel" id="phone" maxlength="10" autocomplete="tel-national">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn" id="searchBtn">Tra cứu</button>
+                </form>
             </div>
-        </div>
 
-        <div class="content">
-            <div id="loading-indicator" style="display: none;">Đang tải dữ liệu, vui lòng chờ...</div>
-            <div id="search-results">
-                <!-- Dynamic search results will be injected here -->
-            </div>
-            <div class="actions">
-                <button class="btn btn-primary" onclick="window.location.href='index.html'">QUAY LẠI TRANG ĐẶT LỊCH</button>
-                <button class="btn btn-secondary" onclick="window.location.reload()">TẢI LẠI TRANG</button>
-                <button class="btn btn-success" onclick="handlePrintOrSave()">IN / LƯU PHIẾU</button>
-            </div>
-            <div class="note">
-                <h4>Lưu ý quan trọng:</h4>
-                <p>
-                    • Vui lòng có mặt tại phòng khám trước giờ hẹn 15-30 phút để làm thủ tục.<br>
-                    • Mang theo giấy tờ tùy thân (CCCD/CMND) và thẻ BHYT (nếu có).<br>
-                    • Nếu Số Thứ Tự là "N/A", vui lòng bấm "TẢI LẠI TRANG" để cập nhật.<br>
-                    • Nếu sai thông tin vui lòng nhập lại.<br>
-                    • Hệ thống chỉ lưu và hiển thị thông tin của lần đặt lịch gần nhất.
-                </p>
-            </div>
-        </div>
-    </div>
+            <div id="result" aria-live="polite"></div>
 
-    <footer class="footer">
-        © Bản quyền thuộc Phòng CNTT - Bệnh viện ĐKKV Cầu Ngang - 2025
+            <div class="row no-print" id="actions" hidden>
+                <button type="button" class="btn" id="printBtn">In phiếu</button>
+                <button type="button" class="btn plain" id="saveBtn">Lưu thành ảnh</button>
+            </div>
+
+            <section class="notes no-print">
+                <h2>Lưu ý khi đến khám</h2>
+                <ul>
+                    <li>Có mặt trước giờ hẹn 15-30 phút để làm thủ tục.</li>
+                    <li>Mang theo CCCD và thẻ bảo hiểm y tế (nếu có).</li>
+                    <li>Hệ thống hiển thị lần đặt lịch gần nhất.</li>
+                </ul>
+            </section>
+        </div>
+    </main>
+    <footer class="site-footer">
+        <div class="wrap">
+            <p>Số 34 Nguyễn Trí Tài, ấp Minh Thuận A, xã Cầu Ngang, tỉnh Vĩnh Long</p>
+            <p>Điện thoại: <a href="tel:02943725209">0294 3725 209</a></p>
+            <p>© Phòng CNTT - Bệnh viện Đa khoa khu vực Cầu Ngang</p>
+        </div>
     </footer>
 
     <script>
-        const SPREADSHEET_URL = 'https://docs.google.com/spreadsheets/d/1-xXGLbztHYGzPIBtMwIDH-Ni1TrRtk6dmh6276XVhgo/gviz/tq?tqx=out:json';
-        let sheetData = [];
-        let lastSearchResult = null;
+        // DÁN ĐỊA CHỈ ỨNG DỤNG WEB CỦA APPS SCRIPT VÀO GIỮA HAI DẤU NHÁY (kết thúc bằng /exec)
+        const API_URL = '';
 
-        function checkZaloBrowser() {
-            const userAgent = navigator.userAgent;
-            if (/Zalo/i.test(userAgent)) {
-                document.getElementById('zalo-blocker').style.display = 'flex';
-            }
+        const $ = id => document.getElementById(id);
+        const CALL = ' Cần hỗ trợ, vui lòng gọi 0294 3725 209.';
+        const MESSAGES = {
+            INVALID: 'Số CCCD gồm 12 chữ số, số điện thoại gồm 10 chữ số, đều bắt đầu bằng 0.',
+            NOT_FOUND: 'Không tìm thấy phiếu khớp với hai số này. Nếu vừa đặt lịch, vui lòng thử lại sau 1 phút.' + CALL,
+            BLOCKED: 'Số CCCD này đã tra cứu sai nhiều lần. Vui lòng thử lại sau 15 phút.' + CALL,
+            ERROR: 'Hệ thống tra cứu đang gặp lỗi. Vui lòng thử lại sau.' + CALL,
+            CONFIG: 'Chức năng tra cứu chưa được kết nối (chưa điền API_URL).',
+        };
+
+        // Dùng textContent nên nội dung người dùng nhập không thể chạy như mã
+        function el(tag, className, text) {
+            const node = document.createElement(tag);
+            if (className) node.className = className;
+            if (text !== undefined) node.textContent = text;
+            return node;
+        }
+        function showMessage(text, bad = true) {
+            $('actions').hidden = true;
+            $('result').replaceChildren(el('div', 'notice' + (bad ? ' bad' : ''), text));
+        }
+        const viDate = v => /^\d{4}-\d{2}-\d{2}$/.test(v) ? v.split('-').reverse().join('/') : v;
+        function viTime(v) {
+            const m = /^(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM|SA|CH)$/i.exec(v.trim());
+            if (!m) return v;
+            const pm = /PM|CH/i.test(m[3]);
+            return `${Number(m[1]) % 12 + (pm ? 12 : 0)}:${m[2]}`;
         }
 
-        function copyLink() {
-            const url = window.location.href;
-            const textarea = document.createElement('textarea');
-            textarea.value = url;
-            document.body.appendChild(textarea);
-            textarea.select();
-            document.execCommand('copy');
-            document.body.removeChild(textarea);
+        $('searchForm').addEventListener('submit', async event => {
+            event.preventDefault();
+            const cccd = $('cccd').value.trim();
+            const phone = $('phone').value.trim();
+            if (!/^0\d{11}$/.test(cccd) || !/^0\d{9}$/.test(phone)) return showMessage(MESSAGES.INVALID);
+            if (!API_URL) return showMessage(MESSAGES.CONFIG);
 
-            const copyButton = document.querySelector('.zalo-action-btn');
-            const originalText = copyButton.innerText;
-            copyButton.innerText = 'Đã sao chép!';
-            copyButton.disabled = true;
-
-            setTimeout(() => {
-                copyButton.innerText = originalText;
-                copyButton.disabled = false;
-            }, 2000);
-        }
-
-        function loadData() {
-            document.getElementById('loading-indicator').style.display = 'block';
-            google.charts.load('current', { 'packages': ['table'] });
-            google.charts.setOnLoadCallback(function() {
-                const query = new google.visualization.Query(SPREADSHEET_URL);
-                query.send(function(response) {
-                    document.getElementById('loading-indicator').style.display = 'none';
-                    if (response.isError()) {
-                        const resultsDiv = document.getElementById('search-results');
-                        resultsDiv.innerHTML = `<div class="ticket-layout" style="text-align:center; color: #d32f2f;">Lỗi khi tải dữ liệu: ${response.getMessage()}</div>`;
-                        return;
-                    }
-                    const data = response.getDataTable();
-                    sheetData = [];
-                    for (let i = 0; i < data.getNumberOfRows(); i++) {
-                        let rowData = {};
-                        for (let j = 0; j < data.getNumberOfColumns(); j++) {
-                            rowData[data.getColumnLabel(j)] = data.getValue(i, j);
-                        }
-                        sheetData.push(rowData);
-                    }
-                });
-            });
-        }
-        
-        function searchBooking() {
-            const searchTerm = document.getElementById('searchInput').value.trim().toLowerCase();
-            const resultsDiv = document.getElementById('search-results');
-            resultsDiv.innerHTML = '';
-            lastSearchResult = null;
-
-            if (!searchTerm) {
-                resultsDiv.innerHTML = '<div class="ticket-layout" style="text-align: center; color: #d32f2f;">Vui lòng nhập thông tin để tìm kiếm.</div>';
-                return;
-            }
-
-            let matches = [];
-            sheetData.forEach(row => {
-                const cccd = row['Số CCCD'] ? row['Số CCCD'].toString().toLowerCase() : '';
-                if (cccd === searchTerm) {
-                    matches.push(row);
-                }
-            });
-
-            if (matches.length > 0) {
-                matches.sort((a, b) => new Date(b['Thời gian đặt lịch']) - new Date(a['Thời gian đặt lịch']));
-                const bestMatch = matches[0];
-                const bookingDate = bestMatch['Ngày khám'];
-                const patientIdentifier = bestMatch['Số CCCD'];
-                let bookingCountToday = 0;
-                if(patientIdentifier && bookingDate) {
-                    sheetData.forEach(row => {
-                        if (row['Số CCCD'] === patientIdentifier && row['Ngày khám'] === bookingDate) {
-                            bookingCountToday++;
-                        }
-                    });
-                }
-                
-                if (bookingCountToday >= 3) {
-                    bestMatch.customStatus = 'Đã đặt 3 lần trong ngày !!! Hệ Thống hủy tiếp nhận';
-                    bestMatch.statusColor = 'danger';
-                    bestMatch.isCancelled = true;
-                } else if (bookingCountToday === 2) {
-                    bestMatch.customStatus = 'Cảnh báo!!! Đã đặt 2 lần trong ngày.';
-                    bestMatch.statusColor = 'warning';
-                    bestMatch.isCancelled = false;
-                } else {
-                     bestMatch.isCancelled = false;
-                }
-
-                lastSearchResult = bestMatch;
-                displayRecord(bestMatch);
-            } else {
-                resultsDiv.innerHTML = '<div class="ticket-layout" style="text-align: center; color: #d32f2f;">Không tìm thấy thông tin phù hợp. Vui lòng kiểm tra lại.</div>';
-            }
-        }
-        
-        function displayRecord(record) {
-            const resultsDiv = document.getElementById('search-results');
-            
-            const createRow = (label, value, valueClass = '') => {
-                if (value === null || value === undefined || value === '') return '';
-                return `<div class="info-row"><span class="label">${label}:</span><span class="value ${valueClass}">${value}</span></div>`;
-            };
-            
-            const hoTen = record['Họ và tên'] || record['Họ và Tên'];
-            const gioiTinh = record['Giới tính'];
-            const ngaySinh = record['Ngày tháng năm sinh'] ? new Date(record['Ngày tháng năm sinh']) : null;
-            const ngaySinhFormatted = ngaySinh ? ngaySinh.toLocaleDateString('vi-VN') : null;
-            const cccd = record['Số CCCD'];
-            const diaChi = record['Địa chỉ'];
-            const ngayKham = record['Ngày khám'];
-            const gioKham = record['Thời gian khám'] || record['Giờ khám'];
-            const stt = record['Số thứ tự'] || 'N/A';
-            const trangThai = record.customStatus || record['Trạng thái'] || 'Đã xác nhận';
-            const statusClass = record.statusColor || 'success';
-
-            const cancellationNoticeHtml = record.isCancelled
-                ? `<div class="cancellation-notice">Vui lòng quay lại đặt lịch vào ngày hôm sau.</div>`
-                : '';
-
-            const recordHtml = `
-                <div class="ticket-layout" id="ticket-to-print">
-                    <div class="qr-code-corner" id="qrcode-container"></div>
-                    <div class="ticket-header">
-                        <h2>Bệnh viện ĐKKV Cầu Ngang</h2>
-                        <p>Số 34 Nguyễn Trí Tài - Khóm Minh Thuận A - Xã Cầu Ngang - Tỉnh Vĩnh Long</p>
-                    </div>
-                    <div class="ticket-title">
-                        <h3>PHIẾU ĐẶT LỊCH</h3>
-                        <span>(Mã phiếu: ${cccd || 'N/A'})</span>
-                    </div>
-                    ${cancellationNoticeHtml}
-                    <div class="stt-section">
-                        <div class="stt-circle">
-                            <div class="stt-number">${stt}</div>
-                            <div class="stt-label">STT</div>
-                        </div>
-                    </div>
-                    <div class="ticket-details">
-                        ${createRow('Họ tên', hoTen)}
-                        <div class="info-row-grid">
-                            <div class="info-col">
-                                <span class="label">Ngày sinh:</span>
-                                <span class="value">${ngaySinhFormatted || ''}</span>
-                            </div>
-                            <div class="info-col">
-                                <span class="label">Giới tính:</span>
-                                <span class="value">${gioiTinh || ''}</span>
-                            </div>
-                        </div>
-                        ${createRow('Địa chỉ', diaChi)}
-                        ${createRow('Ngày khám', ngayKham)}
-                        ${createRow('Giờ khám dự kiến', gioKham)}
-                        ${createRow('Trạng thái', trangThai, statusClass)}
-                    </div>
-                </div>
-            `;
-            resultsDiv.innerHTML = recordHtml;
-
-            // --- Generate QR Code ---
-            let formattedNgaySinhQR = '';
-            if (ngaySinh) {
-                const day = String(ngaySinh.getDate()).padStart(2, '0');
-                const month = String(ngaySinh.getMonth() + 1).padStart(2, '0');
-                const year = ngaySinh.getFullYear();
-                formattedNgaySinhQR = `${day}${month}${year}`;
-            }
-
-            const qrData = `${cccd || ''}|123456789|${hoTen || ''}|${formattedNgaySinhQR}|${gioiTinh || ''}|${diaChi || ''}|01012025||||`;
-            const qr = qrcode(0, 'L');
-            qr.addData(unescape(encodeURIComponent(qrData)));
-            qr.make();
-            document.getElementById('qrcode-container').innerHTML = qr.createImgTag(4, 4);
-        }
-
-        function handlePrintOrSave() {
-            if (!lastSearchResult) {
-                alert("Vui lòng tìm kiếm và hiển thị thông tin hợp lệ trước.");
-                return;
-            }
-            const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-            if (isMobile) {
-                generateImage();
-            } else {
-                const printableArea = createPrintableTicketForDesktop();
-                document.body.appendChild(printableArea);
-                window.print();
-                document.body.removeChild(printableArea);
-            }
-        }
-
-        function createPrintableTicketForDesktop() {
-             if (!lastSearchResult) return null;
-            
-            const printableContainer = document.createElement('div');
-            printableContainer.id = 'printable-ticket-area';
-            
-            const ticketElement = document.getElementById('ticket-to-print');
-            if(ticketElement) {
-                printableContainer.innerHTML = ticketElement.outerHTML;
-            }
-            return printableContainer;
-        }
-
-        function generateImage() {
-            const ticketElement = document.getElementById('ticket-to-print');
-            if (!ticketElement) return;
-
-            html2canvas(ticketElement, {
-                scale: 3,
-                useCORS: true,
-                backgroundColor: '#ffffff'
-            }).then(canvas => {
-                const link = document.createElement('a');
-                link.href = canvas.toDataURL('image/jpeg', 0.95);
-                const hoTen = lastSearchResult['Họ và tên'] || lastSearchResult['Họ và Tên'] || 'benh_nhan';
-                const safePatientName = hoTen.replace(/[^a-z0-9\s]/gi, '').replace(/\s+/g, '_').toLowerCase();
-                link.download = `phieu_dat_lich_${safePatientName}.jpg`;
-                link.click();
-            });
-        }
-        
-        document.getElementById('searchInput').addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') {
-                searchBooking();
+            $('searchBtn').disabled = true;
+            showMessage('Đang tra cứu...', false);
+            try {
+                // Không đặt Content-Type để trình duyệt gửi được thẳng tới Apps Script
+                const response = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ cccd, phone }) });
+                const data = await response.json();
+                if (data.ok) showTicket(data.booking, cccd);
+                else showMessage(MESSAGES[data.code] || MESSAGES.ERROR);
+            } catch (e) {
+                console.error(e);
+                showMessage(MESSAGES.ERROR);
+            } finally {
+                $('searchBtn').disabled = false;
             }
         });
 
-        window.onload = function() {
-            checkZaloBrowser();
-            loadData();
-        };
+        function showTicket(b, cccd) {
+            const cancelled = b.sameDayCount >= 3;
+            const ticket = el('article', 'ticket');
+            ticket.id = 'ticket';
+
+            const head = el('div', 't-head');
+            const org = el('div');
+            org.append(el('strong', '', 'Bệnh viện Đa khoa khu vực Cầu Ngang'),
+                el('p', '', 'Số 34 Nguyễn Trí Tài, ấp Minh Thuận A, xã Cầu Ngang, tỉnh Vĩnh Long'),
+                el('p', '', 'Điện thoại: 0294 3725 209'));
+            const qr = el('div');
+            qr.id = 'qr';
+            head.append(org, qr);
+            ticket.append(head, el('h2', '', 'PHIẾU ĐẶT LỊCH KHÁM'));
+
+            if (cancelled) {
+                ticket.append(el('div', 'notice bad', 'Lịch đã bị hủy do đặt từ 3 lần trong cùng ngày khám. Vui lòng đặt lại vào ngày khác.'));
+            } else {
+                const stt = el('div', 'stt', 'Số thứ tự');
+                stt.append(el('b', b.order ? '' : 'wait', b.order || 'Đang cấp số, vui lòng tra cứu lại sau'));
+                ticket.append(stt);
+                if (b.sameDayCount === 2) ticket.append(el('div', 'notice', 'Bạn đã đặt 2 lần cho ngày này. Nếu đặt thêm lần nữa, lịch sẽ bị hủy.'));
+            }
+
+            const list = el('dl');
+            [['Họ và tên', b.name], ['Ngày sinh', viDate(b.birthDate)], ['Giới tính', b.gender], ['Số CCCD', cccd],
+             ['Địa chỉ', b.address], ['Ngày khám', viDate(b.date)], ['Giờ khám dự kiến', viTime(b.time)],
+             ['Trạng thái', cancelled ? 'Đã hủy' : 'Đã đặt lịch']].forEach(([label, value]) => {
+                if (!value) return;
+                const row = el('div');
+                row.append(el('dt', '', label), el('dd', '', value));
+                list.append(row);
+            });
+            ticket.append(list);
+            $('result').replaceChildren(ticket);
+            $('actions').hidden = cancelled;
+            if (!cancelled) drawQr(b, cccd);
+            ticket.scrollIntoView({ block: 'start' });
+        }
+
+        // Cùng thứ tự trường với mã QR trên thẻ CCCD; số CMND cũ và ngày cấp để trống vì không có dữ liệu
+        function drawQr(b, cccd) {
+            if (typeof qrcode === 'undefined') return; // Không tải được thư viện thì phiếu vẫn dùng được
+            const text = [cccd, '', b.name, viDate(b.birthDate).replace(/\D/g, ''), b.gender, b.address, '']
+                .map(v => String(v).replace(/\|/g, ' ')).join('|');
+            const code = qrcode(0, 'L');
+            code.addData(unescape(encodeURIComponent(text)));
+            code.make();
+            const img = new Image();
+            img.alt = 'Mã QR thông tin người khám';
+            img.src = code.createDataURL(4, 8);
+            $('qr').replaceChildren(img);
+        }
+
+        $('printBtn').addEventListener('click', () => window.print());
+        $('saveBtn').addEventListener('click', async () => {
+            try {
+                const canvas = await html2canvas($('ticket'), { scale: 2, backgroundColor: '#ffffff' });
+                const link = document.createElement('a');
+                link.href = canvas.toDataURL('image/png');
+                link.download = 'phieu-dat-lich.png';
+                link.click();
+            } catch (e) {
+                alert('Không lưu được ảnh. Vui lòng chụp màn hình phiếu.');
+            }
+        });
+
+        if (/Zalo/i.test(navigator.userAgent)) $('zaloNotice').hidden = false;
+        $('copyBtn').addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText(location.href);
+                $('copyBtn').textContent = 'Đã sao chép';
+            } catch (e) {
+                prompt('Sao chép đường dẫn này:', location.href);
+            }
+        });
+
+        // Điền sẵn khi vừa đặt lịch xong
+        try {
+            const saved = JSON.parse(sessionStorage.getItem('tracuu'));
+            sessionStorage.removeItem('tracuu');
+            if (saved) { $('cccd').value = saved.cccd; $('phone').value = saved.phone; }
+        } catch (e) { }
     </script>
 </body>
-
 </html>
