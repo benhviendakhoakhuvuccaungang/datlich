@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Tiếp nhận - Bệnh viện Đa khoa khu vực Cầu Ngang</title>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js" defer></script>
+    <style>
+        /* Đổi màu cho khớp trang chính của bệnh viện tại đây */
+        :root {
+            --primary: #0b5c9e;
+            --primary-dark: #084778;
+            --tint: #eef5fb;
+            --text: #1f2a35;
+            --muted: #55636f;
+            --line: #cfd8e0;
+            --error: #b42318;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: Arial, Helvetica, sans-serif; font-size: 16px; line-height: 1.5; color: var(--text); background: #f3f6f8; min-height: 100vh; display: flex; flex-direction: column; }
+        a { color: var(--primary); }
+        .site-header { background: #fff; border-top: 4px solid var(--primary); }
+        .wrap { width: 100%; max-width: 760px; margin: 0 auto; padding: 0 20px; }
+        .site-header .wrap { padding-top: 16px; padding-bottom: 16px; }
+        .site-header .org { font-size: 14px; color: var(--muted); }
+        .site-header .name { font-size: 21px; font-weight: 700; line-height: 1.3; color: var(--primary); }
+        nav { background: var(--primary); }
+        nav .wrap { display: flex; }
+        nav a { color: #fff; text-decoration: none; padding: 12px 18px; font-weight: 600; }
+        nav a:hover { background: var(--primary-dark); }
+        nav a[aria-current] { background: var(--primary-dark); box-shadow: inset 0 -3px #fff; }
+        main { flex: 1; padding: 28px 0 40px; }
+        h1 { font-size: 26px; line-height: 1.3; margin-bottom: 6px; }
+        .lead { color: var(--muted); margin-bottom: 20px; }
+        .panel { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 24px; }
+        label, legend { display: block; font-weight: 600; margin-bottom: 6px; }
+        .req { color: var(--error); }
+        .opt { font-weight: 400; color: var(--muted); }
+        input, select, textarea { width: 100%; min-height: 46px; padding: 10px 12px; font: inherit; color: inherit; background: #fff; border: 1px solid #8796a3; border-radius: 4px; }
+        textarea { resize: vertical; }
+        :focus-visible { outline: 3px solid #7db7e8; outline-offset: 1px; }
+        [aria-invalid="true"] { border-color: var(--error); }
+        .err { color: var(--error); font-size: 14px; margin-top: 4px; }
+        .err:empty { display: none; }
+        .btn { display: inline-block; min-height: 48px; padding: 11px 24px; font: inherit; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; border: 1px solid var(--primary); border-radius: 4px; background: var(--primary); color: #fff; }
+        .btn:hover { background: var(--primary-dark); }
+        .btn:disabled { opacity: .6; cursor: default; }
+        .btn.plain { background: #fff; color: var(--primary); }
+        .btn.plain:hover { background: var(--tint); }
+        .notice { background: var(--tint); border: 1px solid #bcd6ec; border-radius: 4px; padding: 12px 16px; margin-bottom: 20px; }
+        .notice.bad { background: #fdf0ee; border-color: #efc1bb; color: #8a1c13; }
+        [hidden] { display: none !important; }
+        .site-footer { background: #fff; border-top: 1px solid var(--line); padding: 20px 0; font-size: 14px; color: var(--muted); }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        @media (max-width: 600px) {
+            .grid { grid-template-columns: 1fr; }
+            .wrap { padding-left: 16px; padding-right: 16px; }
+            .panel { padding: 18px 16px; }
+            nav .wrap { padding: 0; }
+            nav a { flex: 1; text-align: center; padding: 12px 8px; }
+            .site-header .name { font-size: 18px; }
+            h1 { font-size: 23px; }
+            .btn { width: 100%; }
+        }
+        .wrap { max-width: 920px; }
+        .bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+        .bar .btn { width: auto; }
+        #loginForm { max-width: 420px; }
+        #loginForm .btn { margin-top: 16px; }
+        .search { display: flex; gap: 12px; }
+        .search input { flex: 1; min-width: 0; font-size: 18px; }
+        .hint { color: var(--muted); font-size: 14px; margin-top: 8px; }
+        #camera { margin-top: 16px; }
+        #camera video { display: block; width: 100%; max-width: 420px; border-radius: 4px; background: #000; margin-bottom: 12px; }
+        #result { margin-top: 20px; }
+        .booking { margin-bottom: 20px; padding: 0; overflow: hidden; }
+        .verdict { padding: 14px 24px; font-size: 18px; font-weight: 700; background: #e7f4ea; color: #14602b; }
+        .verdict.warn { background: #fdf3dc; color: #7a4b00; }
+        .verdict.done { background: var(--tint); color: var(--primary-dark); }
+        .body { display: grid; grid-template-columns: 1fr 250px; gap: 28px; padding: 20px 24px 24px; }
+        .name { font-size: 22px; line-height: 1.3; margin-bottom: 8px; }
+        dl > div { display: grid; grid-template-columns: 130px 1fr; gap: 12px; padding: 8px 0; border-top: 1px solid #e3e9ee; }
+        dt { color: var(--muted); }
+        dd { font-weight: 600; overflow-wrap: anywhere; }
+        .side { text-align: center; }
+        .side b { display: block; font-size: 46px; line-height: 1.15; color: var(--primary); }
+        .side b.none { font-size: 20px; line-height: 2; }
+        .side img { display: block; width: 190px; height: 190px; margin: 10px auto; }
+        .side input { font-size: 13px; min-height: 36px; padding: 6px 8px; margin-bottom: 8px; }
+        .side .btn { width: 100%; padding-left: 8px; padding-right: 8px; }
+        .actions { padding: 16px 24px; border-top: 1px solid var(--line); display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+        @media (max-width: 680px) {
+            .search { flex-wrap: wrap; } .search input { flex-basis: 100%; } .search .btn { flex: 1; width: auto; }
+            .body { grid-template-columns: 1fr; padding: 16px; } .verdict, .actions { padding-left: 16px; padding-right: 16px; }
+            dl > div { grid-template-columns: 110px 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <div class="wrap bar">
+            <div>
+                <p class="org">Bệnh viện Đa khoa khu vực Cầu Ngang</p>
+                <p class="name" style="margin:0">Tiếp nhận người bệnh đặt lịch</p>
+            </div>
+            <button type="button" class="btn plain" id="logoutBtn" hidden>Thoát</button>
+        </div>
+    </header>
+    <main>
+        <div class="wrap">
+            <form id="loginForm" class="panel">
+                <label for="password">Mật khẩu nhân viên</label>
+                <input type="password" id="password" autocomplete="current-password" required>
+                <button class="btn" id="loginBtn">Đăng nhập</button>
+            </form>
+
+            <section id="desk" hidden>
+                <form id="findForm" class="panel" novalidate>
+                    <label for="code">Quét mã QR hoặc nhập số CCCD</label>
+                    <div class="search">
+                        <input type="text" id="code" autocomplete="off" spellcheck="false">
+                        <button class="btn" id="findBtn">Kiểm tra</button>
+                        <button type="button" class="btn plain" id="cameraBtn">Mở camera</button>
+                    </div>
+                    <p class="hint">Dùng được mã QR trên phiếu đặt lịch và trên thẻ CCCD. Với máy quét cầm tay, bấm vào ô trên rồi quét.</p>
+                    <div id="camera" hidden>
+                        <video id="video" playsinline muted></video>
+                    </div>
+                </form>
+            </section>
+            <div id="result" aria-live="polite"></div>
+        </div>
+    </main>
+    <script>
+        // Địa chỉ ứng dụng web của Apps Script (Code.gs)
+        const API_URL = 'https://script.google.com/macros/s/AKfycbwFhyNJK1oQmSv_PXwSLjoNG2IaOiQq8od9cDmJSUYT2RZ4SunJnbRkmIKsFa9_tc8q/exec';
+
+        const $ = id => document.getElementById(id);
+        const MESSAGES = {
+            WRONG_PASSWORD: 'Mật khẩu không đúng.',
+            NO_PASSWORD: 'Chưa đặt mật khẩu nhân viên (ít nhất 10 ký tự) ở mục STAFF_PASSWORD trong Apps Script.',
+            INVALID: 'Không đọc được số CCCD. Số CCCD gồm 12 chữ số và bắt đầu bằng 0.',
+            NOT_FOUND: 'Không còn tìm thấy lượt đặt này. Vui lòng kiểm tra lại.',
+            ERROR: 'Không kết nối được hệ thống. Chưa có gì được cập nhật chắc chắn, vui lòng kiểm tra lại.',
+        };
+        let password = '';
+
+        function el(tag, className, text) {
+            const node = document.createElement(tag);
+            if (className) node.className = className;
+            if (text !== undefined) node.textContent = text;
+            return node;
+        }
+        function button(text, plain, onClick) {
+            const b = el('button', 'btn' + (plain ? ' plain' : ''), text);
+            b.type = 'button';
+            b.addEventListener('click', () => onClick(b));
+            return b;
+        }
+        const showMessage = (text, bad = true) => $('result').replaceChildren(el('div', 'notice' + (bad ? ' bad' : ''), text));
+        const viDate = v => /^\d{4}-\d{2}-\d{2}$/.test(v) ? v.split('-').reverse().join('/') : v;
+        function viTime(v) {
+            const m = /^(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM|SA|CH)$/i.exec(v.trim());
+            return m ? `${Number(m[1]) % 12 + (/PM|CH/i.test(m[3]) ? 12 : 0)}:${m[2]}` : v;
+        }
+
+        async function api(action, data) {
+            try {
+                const response = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action, password, ...data }) });
+                const result = await response.json();
+                if (result.code === 'WRONG_PASSWORD') logout();
+                return result;
+            } catch (e) {
+                console.error(e);
+                return { ok: false, code: 'ERROR' };
+            }
+        }
+
+        // ---- Đăng nhập: mật khẩu chỉ giữ trong thẻ trình duyệt đang mở ----
+        async function login(value) {
+            password = value;
+            $('loginBtn').disabled = true;
+            showMessage('Đang đăng nhập...', false);
+            const result = await api('login');
+            $('loginBtn').disabled = false;
+            if (!result.ok) return showMessage(MESSAGES[result.code] || MESSAGES.ERROR);
+            try { sessionStorage.setItem('nv', value); } catch (e) { }
+            $('password').value = '';
+            $('loginForm').hidden = true;
+            $('desk').hidden = $('logoutBtn').hidden = false;
+            $('result').replaceChildren();
+            $('code').focus();
+        }
+        function logout() {
+            password = '';
+            try { sessionStorage.removeItem('nv'); } catch (e) { }
+            stopCamera();
+            $('loginForm').hidden = false;
+            $('desk').hidden = $('logoutBtn').hidden = true;
+            $('code').value = '';
+            $('result').replaceChildren();
+            $('password').focus();
+        }
+        $('loginForm').addEventListener('submit', e => { e.preventDefault(); login($('password').value); });
+        $('logoutBtn').addEventListener('click', logout);
+
+        // ---- Tra cứu ----
+        // Mã QR của phiếu và của thẻ CCCD đều bắt đầu bằng số CCCD
+        function readCccd(text) {
+            const m = /(?:^|\D)(0\d{11})(?!\d)/.exec(text);
+            return m ? m[1] : '';
+        }
+        $('findForm').addEventListener('submit', e => { e.preventDefault(); find($('code').value); });
+
+        let findId = 0;
+        async function find(text) {
+            const cccd = readCccd(text);
+            $('code').value = cccd || text;
+            $('code').select();
+            if (!cccd) return showMessage(MESSAGES.INVALID);
+            const id = ++findId;
+            showMessage('Đang kiểm tra...', false);
+            const result = await api('find', { cccd });
+            if (id !== findId) return; // Đã quét người khác
+            if (!result.ok) return showMessage(MESSAGES[result.code] || MESSAGES.ERROR);
+            if (!result.bookings.length) return showMessage(`Không có lịch đặt nào với số CCCD ${cccd}.`);
+            result.bookings.sort((a, b) => (b.date === result.today) - (a.date === result.today));
+            $('result').replaceChildren(...result.bookings.map(b => card(b, cccd, result.today)));
+        }
+
+        function card(b, cccd, today) {
+            const isToday = b.date === today;
+            const box = el('article', 'panel booking');
+            const verdict = el('div', 'verdict');
+            const actions = el('div', 'actions');
+
+            const info = el('div');
+            info.append(el('h2', 'name', b.name));
+            const list = el('dl');
+            [['Ngày khám', viDate(b.date)], ['Giờ khám', viTime(b.time)], ['Nội dung', b.reason], ['Ngày sinh', viDate(b.birthDate)],
+             ['Giới tính', b.gender], ['Số CCCD', cccd], ['Thẻ BHYT', b.insurance || 'Không nhập'], ['Điện thoại', b.phone], ['Địa chỉ', b.address],
+             ['Số lần đặt', b.sameDayCount > 1 ? `${b.sameDayCount} lần, đây là lần cuối cùng` : '']].forEach(([k, v]) => {
+                if (!v) return;
+                const row = el('div');
+                row.append(el('dt', '', k), el('dd', '', v));
+                list.append(row);
+            });
+            info.append(list);
+
+            const side = el('div', 'side');
+            side.append(el('span', '', 'Số thứ tự'), el('b', b.order ? '' : 'none', b.order || 'Chưa có số'));
+            const qrText = [cccd, '', b.name, viDate(b.birthDate).replace(/\D/g, ''), b.gender, b.address, '']
+                .map(v => String(v).replace(/\|/g, ' ')).join('|');
+            if (typeof qrcode !== 'undefined') {
+                const code = qrcode(0, 'L');
+                code.addData(unescape(encodeURIComponent(qrText)));
+                code.make();
+                const img = new Image();
+                img.alt = 'Mã QR để quét vào phần mềm tiếp nhận';
+                img.src = code.createDataURL(5, 10);
+                side.append(img);
+            }
+            const field = el('input');
+            field.readOnly = true;
+            field.value = qrText;
+            field.setAttribute('aria-label', 'Nội dung mã QR');
+            side.append(field, button('Sao chép nội dung QR', true, async btn => {
+                try {
+                    await navigator.clipboard.writeText(qrText);
+                } catch (e) {
+                    field.select();
+                    if (!document.execCommand('copy')) return;
+                }
+                btn.textContent = 'Đã sao chép';
+                setTimeout(() => { btn.textContent = 'Sao chép nội dung QR'; }, 2000);
+            }));
+
+            function render(note) {
+                verdict.className = 'verdict' + (b.received ? ' done' : isToday ? '' : ' warn');
+                verdict.textContent = note || (b.received ? 'Đã tiếp nhận trước đó (trạng thái: Khám)'
+                    : isToday ? 'Có lịch khám hôm nay'
+                    : b.date < today ? `Lịch đã qua ngày khám (${viDate(b.date)})` : `Có lịch, nhưng là ngày ${viDate(b.date)}, không phải hôm nay`);
+                actions.replaceChildren(b.received ? button('Hoàn tác tiếp nhận', true, btn => update(btn, false)) : button('Tiếp nhận', false, btn => update(btn, true)));
+            }
+            async function update(btn, received) {
+                if (received && !isToday && !confirm(`Lịch này là ngày ${viDate(b.date)}, không phải hôm nay. Vẫn tiếp nhận?`)) return;
+                if (!received && !confirm(`Hoàn tác tiếp nhận của ${b.name}?`)) return;
+                btn.disabled = true;
+                btn.textContent = 'Đang cập nhật...';
+                const result = await api(received ? 'receive' : 'undo', { cccd, date: b.date });
+                if (!result.ok) {
+                    render();
+                    actions.append(el('span', 'err', MESSAGES[result.code] || MESSAGES.ERROR));
+                    return;
+                }
+                b.received = received;
+                render(!received ? '' : result.already ? 'Người bệnh này vừa được tiếp nhận ở nơi khác' : 'Đã tiếp nhận, trạng thái trong bảng tính: Khám');
+                $('code').focus();
+                $('code').select(); // Sẵn sàng quét người kế tiếp
+            }
+            render();
+            const body = el('div', 'body');
+            body.append(info, side);
+            box.append(verdict, body, actions);
+            return box;
+        }
+
+        // ---- Camera ----
+        let stream = null;
+        $('cameraBtn').addEventListener('click', async () => {
+            if (stream) return stopCamera();
+            if (!navigator.mediaDevices || typeof jsQR === 'undefined') {
+                return showMessage('Không dùng được camera. Trang phải mở bằng địa chỉ https, hoặc nhập số CCCD bằng tay.');
+            }
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 } } });
+            } catch (e) {
+                return showMessage('Không mở được camera. Vui lòng cho phép trình duyệt dùng camera, hoặc nhập số CCCD bằng tay.');
+            }
+            $('result').replaceChildren();
+            $('camera').hidden = false;
+            $('cameraBtn').textContent = 'Tắt camera';
+            $('video').srcObject = stream;
+            await $('video').play();
+            scan();
+        });
+        function stopCamera() {
+            if (stream) stream.getTracks().forEach(t => t.stop());
+            stream = null;
+            $('camera').hidden = true;
+            $('cameraBtn').textContent = 'Mở camera';
+        }
+        const canvas = document.createElement('canvas');
+        function scan() {
+            if (!stream) return;
+            const video = $('video');
+            if (video.videoWidth) {
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                ctx.drawImage(video, 0, 0);
+                const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                const found = jsQR(image.data, image.width, image.height);
+                if (found && found.data) {
+                    stopCamera();
+                    find(found.data);
+                    return;
+                }
+            }
+            setTimeout(scan, 150);
+        }
+
+        let saved = null;
+        try { saved = sessionStorage.getItem('nv'); } catch (e) { }
+        if (saved) login(saved); else $('password').focus();
+    </script>
+</body>
+</html>
